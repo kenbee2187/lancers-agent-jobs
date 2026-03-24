@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フリーランス案件一覧 | Lancers Agent</title>
+  <style>
+    :root {
+      --navy:   #0F2461;
+      --blue:   #2563EB;
+      --blue-lt:#EFF6FF;
+      --text:   #111827;
+      --sub:    #6B7280;
+      --muted:  #9CA3AF;
+      --border: #E5E7EB;
+      --bg:     #F3F4F6;
+      --white:  #ffffff;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', 'Meiryo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ---- Header ---- */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .logo-mark { display: none; }
+    .logo-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: .01em;
+    }
+    .logo-text span { color: var(--navy); }
+    .header-nav {
+      font-size: 13px;
+      color: var(--sub);
+      white-space: nowrap;
+      border-left: 1px solid var(--border);
+      padding-left: 20px;
+    }
+    .search-wrap {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 8px 40px 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+      color: var(--text);
+      background: var(--bg);
+      transition: border-color .15s, background .15s;
+      font-family: inherit;
+    }
+    .search-wrap input:focus { border-color: var(--blue); background: var(--white); }
+    .search-wrap .icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--sub);
+      font-size: 15px;
+      pointer-events: none;
+    }
+    .result-count {
+      font-size: 13px;
+      color: var(--sub);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    /* ---- Layout ---- */
+    .layout {
+      display: flex;
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 20px;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    /* ---- Sidebar ---- */
+    aside { width: 224px; flex-shrink: 0; }
+    .filter-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .filter-box h3 {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .filter-item:last-child { margin-bottom: 0; }
+    .filter-item input[type=checkbox] { accent-color: var(--navy); width: 14px; height: 14px; }
+    .filter-item label { cursor: pointer; flex: 1; }
+    .badge-cnt {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .clear-btn {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--sub);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .clear-btn:hover { color: var(--navy); }
+
+    /* ---- Main ---- */
+    main { flex: 1; min-width: 0; }
+
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .sort-bar .count-text { font-size: 13px; color: var(--sub); }
+    .sort-bar .count-text strong { color: var(--text); font-size: 17px; font-weight: 700; }
+    .sort-select {
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      background: var(--white);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ---- Cards ---- */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card {
+      background: var(--white);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: background .1s;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+    }
+    .card:last-child { border-bottom: none; }
+    .card:hover { background: #F8FAFF; }
+
+    .card-left { flex: 1; min-width: 0; }
+    .card-right { flex-shrink: 0; text-align: right; min-width: 140px; }
+
+    .card-category {
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 500;
+      margin-bottom: 4px;
+      letter-spacing: .02em;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .card:hover .card-title { color: var(--blue); }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: var(--bg);
+      color: var(--sub);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .meta-chip.remote  { background: #F0FDF4; color: #15803D; border-color: #BBF7D0; }
+    .meta-chip.partial { background: #F8FAFF; color: #3B5BB5; border-color: #C7D9FB; }
+    .meta-chip.onsite  { background: #F9FAFB; color: #4B5563; border-color: #D1D5DB; }
+
+    .reward-value { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .reward-unit  { font-size: 12px; color: var(--sub); margin-top: 1px; font-weight: 400; }
+    .reward-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: var(--bg);
+      color: var(--sub);
+      border: 1px solid var(--border);
+    }
+    .tag.lang { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+
+    .detail-btn {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 500;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--white);
+      transition: background .12s, color .12s, border-color .12s;
+    }
+    .card:hover .detail-btn { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* No results */
+    .no-results {
+      background: var(--white);
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--sub);
+      font-size: 14px;
+    }
+
+    /* ---- Pagination ---- */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      transition: all .12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+    }
+    .page-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .page-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+    .page-btn:disabled { opacity: .35; cursor: default; }
+
+    /* ---- Modal ---- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: 8px;
+      max-width: 680px;
+      width: 100%;
+      padding: 32px;
+      position: relative;
+      animation: fadeIn .18s;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--sub);
+      background: none;
+      border: none;
+      line-height: 1;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 4px;
+      transition: background .12s;
+    }
+    .modal-close:hover { background: var(--bg); color: var(--text); }
+
+    .modal-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub);
+      letter-spacing: .04em;
+      margin-bottom: 6px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      padding-right: 28px;
+    }
+
+    .modal-reward-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .modal-reward-label { font-size: 11px; color: var(--sub); font-weight: 600; margin-bottom: 3px; letter-spacing: .04em; }
+    .modal-reward-value { font-size: 22px; font-weight: 700; color: var(--text); }
+    .modal-reward-unit  { font-size: 13px; color: var(--sub); }
+    .modal-reward-sub   { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .modal-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .info-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    .info-label { font-size: 11px; color: var(--sub); margin-bottom: 3px; }
+    .info-value { font-size: 13px; color: var(--text); font-weight: 600; }
+
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .modal-tag {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: var(--blue-lt);
+      color: var(--blue);
+      border: 1px solid #c7d9fb;
+    }
+    .modal-tag.lang { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+
+    .modal-section { margin-bottom: 20px; }
+    .modal-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-section p {
+      font-size: 13px;
+      line-height: 1.9;
+      color: #374151;
+      white-space: pre-wrap;
+    }
+
+    /* ---- Detail sections ---- */
+    .detail-wrap { font-size: 13px; line-height: 1.85; color: #374151; }
+    .detail-section { margin-bottom: 14px; }
+    .detail-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      display: block;
+      margin-bottom: 5px;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-body { padding-left: 2px; }
+
+    .modal-apply-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      text-align: center;
+      text-decoration: none;
+      transition: opacity .15s;
+      border: none;
+      cursor: pointer;
+      margin-top: 8px;
+      letter-spacing: .02em;
+      font-family: inherit;
+    }
+    .modal-apply-btn:hover { opacity: .88; }
+    .modal-apply-btn:disabled { opacity: .5; cursor: default; }
+    .modal-apply-btn.applied { background: #6b7280; cursor: default; }
+
+    .toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+      background: #1a1a1a; color: #fff; padding: 12px 24px;
+      border-radius: 8px; font-size: 14px; font-weight: 600;
+      z-index: 999; opacity: 0; transition: opacity .3s;
+      pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #0d7a46; }
+    .toast.error   { background: #dc2626; }
+    .applied-badge {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      background: #6b7280; color: #fff; padding: 2px 7px;
+      border-radius: 10px; margin-left: 6px; vertical-align: middle;
+    }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      aside { width: 100%; }
+      .modal-info-grid { grid-template-columns: 1fr; }
+      .card { flex-direction: column; }
+      .card-right { text-align: left; min-width: 0; }
+
+      /* モバイルヘッダー */
+      header {
+        height: auto; flex-wrap: wrap; padding: 10px 16px; gap: 8px;
+      }
+      .header-logo { order: 1; }
+      .header-auth { order: 2; margin-left: auto; }
+      .search-wrap { order: 3; flex: 0 0 100%; max-width: 100%; }
+      .btn-favs    { order: 4; }
+      .btn-history { order: 5; }
+      .header-nav  { display: none; }
+      .logo-text   { font-size: 15px; }
+      .btn-favs, .btn-history { font-size: 12px; padding: 6px 10px; }
+    }
+
+    /* ---- Auth header ---- */
+    .header-auth { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-login {
+      background: var(--navy); color: #fff; border: none;
+      border-radius: 6px; padding: 8px 18px; font-size: 13px;
+      font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-login:hover { opacity: .85; }
+    .user-chip { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--navy); font-weight: 600; }
+    .logout-link { font-size: 11px; color: var(--sub); text-decoration: underline; cursor: pointer; }
+    .logout-link:hover { color: var(--navy); }
+
+    /* ---- Login modal ---- */
+    .login-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 300;
+      justify-content: center; align-items: center; padding: 20px;
+    }
+    .login-overlay.open { display: flex; }
+    .login-box {
+      background: #fff; border-radius: 12px; padding: 40px 36px;
+      width: 100%; max-width: 420px; position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .login-box h2 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .login-box .login-sub { font-size: 13px; color: var(--sub); margin-bottom: 28px; line-height: 1.7; }
+    .login-box input[type=email],
+    .login-box input[type=text] {
+      width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 14px; outline: none;
+      font-family: inherit;
+    }
+    .login-box input[type=email]:focus,
+    .login-box input[type=text]:focus { border-color: var(--blue); }
+    .login-submit {
+      width: 100%; margin-top: 14px; padding: 13px;
+      background: var(--navy); color: #fff; border: none;
+      border-radius: 8px; font-size: 15px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .login-submit:hover { opacity: .88; }
+    .login-submit:disabled { opacity: .5; cursor: default; }
+    .login-error { margin-top: 10px; font-size: 13px; color: #dc2626; text-align: center; min-height: 20px; }
+    .login-close { position: absolute; top: 14px; right: 18px; font-size: 22px; cursor: pointer; color: var(--sub); background: none; border: none; line-height: 1; }
+    .login-close:hover { color: var(--text); }
+    .login-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 20px 0 14px; color: var(--sub); font-size: 12px;
+    }
+    .login-divider::before, .login-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .btn-register {
+      width: 100%; padding: 12px; background: var(--white);
+      color: var(--navy); border: 1.5px solid var(--navy);
+      border-radius: 8px; font-size: 14px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .btn-register:hover { background: var(--navy); color: #fff; }
+    .register-success {
+      background: #edfaf4; border: 1px solid #b7e8d0;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; color: #0d7a46; font-weight: 600;
+      margin-bottom: 16px; line-height: 1.5;
+    }
+
+    /* ---- Favorites ---- */
+    .fav-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 20px; padding: 0; color: #d1d5db;
+      transition: color .15s; line-height: 1;
+    }
+    .fav-btn.active { color: #EF4444; }
+    .fav-btn:hover { color: #EF4444; }
+    .fav-bar {
+      display: flex; justify-content: flex-end; margin-bottom: 6px;
+    }
+    .btn-favs {
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 6px; padding: 7px 14px; font-size: 13px;
+      font-weight: 600; cursor: pointer; color: var(--sub);
+      white-space: nowrap; transition: all .15s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .btn-favs:hover { border-color: var(--navy); color: var(--navy); }
+    .btn-favs.active { background: var(--blue-lt); border-color: var(--blue); color: var(--blue); }
+    .fav-badge {
+      background: var(--navy); color: #fff;
+      border-radius: 10px; padding: 1px 7px;
+      font-size: 11px; font-weight: 700;
+      display: none;
+    }
+    .fav-badge.visible { display: inline-block; }
+    .fav-empty {
+      background: var(--white);
+      text-align: center;
+      padding: 60px 20px; color: var(--sub); font-size: 14px;
+    }
+    /* ローディング */
+    .loading {
+      background: var(--white);
+      text-align: center;
+      padding: 60px 20px; color: var(--sub); font-size: 14px;
+    }
+    /* フィルターリセットボタン */
+    .clear-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 12px; font-size: 12px; color: var(--sub);
+      cursor: pointer; padding: 6px 10px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--white);
+      transition: all .15s; text-decoration: none;
+    }
+    .clear-btn:hover { color: #dc2626; border-color: #dc2626; background: #fef2f2; }
+
+    /* ---- Blur / lock ---- */
+    .blur-section { position: relative; border-radius: 8px; overflow: hidden; }
+    .blur-content { filter: blur(5px); user-select: none; pointer-events: none; max-height: 90px; overflow: hidden; }
+    .blur-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.82); gap: 10px;
+    }
+    .blur-overlay p { font-size: 13px; color: var(--navy); font-weight: 600; }
+    .unlock-btn {
+      background: var(--navy); color: #fff; border: none;
+      border-radius: 6px; padding: 9px 22px; font-size: 13px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .unlock-btn:hover { opacity: .85; }
+
+    /* ---- Active filter tags ---- */
+    .active-filters {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .filter-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--blue-lt); color: var(--blue);
+      border: 1px solid #c7d9fb; border-radius: 14px;
+      font-size: 12px; font-weight: 600; padding: 3px 10px;
+    }
+    .filter-tag button {
+      background: none; border: none; cursor: pointer;
+      color: var(--blue); font-size: 13px; line-height: 1; padding: 0;
+    }
+    .filter-tag button:hover { color: #dc2626; }
+
+    /* ---- Fav notice banner ---- */
+    .fav-notice {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--blue-lt); border: 1px solid #BFDBFE;
+      border-radius: var(--radius); padding: 10px 16px;
+      margin-bottom: 12px; font-size: 13px; color: #1E40AF; font-weight: 600;
+    }
+    .fav-notice-back {
+      font-size: 12px; font-weight: 600; color: var(--blue);
+      background: none; border: 1px solid #BFDBFE;
+      border-radius: 5px; padding: 4px 12px; cursor: pointer;
+      white-space: nowrap; transition: all .15s;
+    }
+    .fav-notice-back:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* ---- History button ---- */
+    .btn-history {
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 6px; padding: 7px 14px; font-size: 13px;
+      font-weight: 600; cursor: pointer; color: var(--sub);
+      white-space: nowrap; transition: all .15s;
+    }
+    .btn-history:hover { border-color: var(--navy); color: var(--navy); }
+
+    /* ---- History Modal ---- */
+    .history-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 300;
+      justify-content: center; align-items: center; padding: 20px;
+    }
+    .history-overlay.open { display: flex; }
+    .history-box {
+      background: #fff; border-radius: 12px; padding: 32px 28px;
+      width: 100%; max-width: 640px; position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      max-height: 80vh; overflow-y: auto;
+    }
+    .history-box h2 { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 20px; }
+    .history-close { position: absolute; top: 14px; right: 18px; font-size: 22px; cursor: pointer; color: var(--sub); background: none; border: none; line-height: 1; }
+    .history-close:hover { color: var(--text); }
+    .history-table { width: 100%; border-collapse: collapse; }
+    .history-table th {
+      font-size: 11px; font-weight: 700; color: var(--sub);
+      text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border);
+    }
+    .history-table td {
+      font-size: 13px; padding: 12px 10px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table .col-title { max-width: 220px; line-height: 1.5; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 3px 9px;
+      border-radius: 10px; white-space: nowrap;
+    }
+    .status-yellow  { background: #fef9ec; color: #92600a; border: 1px solid #fde68a; }
+    .status-blue    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .status-green   { background: #edfaf4; color: #0d7a46; border: 1px solid #b7e8d0; }
+    .status-gray    { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; }
+    .status-orange  { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .btn-upload-doc {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 4px 10px;
+      border-radius: 6px; border: 1.5px solid var(--blue);
+      color: var(--blue); background: var(--blue-lt);
+      cursor: pointer; white-space: nowrap; margin-top: 6px;
+      transition: background .15s;
+    }
+    .btn-upload-doc:hover { background: #d2e3fc; }
+    .btn-upload-doc:disabled { opacity: .5; cursor: not-allowed; }
+    .doc-uploaded-label {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; color: #0d7a46; font-weight: 600; margin-top: 6px;
+    }
+    .history-empty { text-align: center; padding: 40px 20px; color: var(--sub); font-size: 14px; }
+    .history-message {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--sub);
+      background: var(--bg);
+      border-left: 2px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 0 3px 3px 0;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+
+    /* ---- Apply message & note ---- */
+    .apply-message-wrap {
+      margin-bottom: 10px;
+    }
+    .apply-message-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 6px;
+    }
+    .apply-message-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      resize: vertical;
+      min-height: 72px;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color .15s, background .15s;
+    }
+    .apply-message-textarea:focus { border-color: var(--blue); background: var(--white); }
+    .apply-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .apply-cancel-btn {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      background: none;
+      color: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .12s, color .12s;
+    }
+    .apply-cancel-btn:hover { background: var(--bg); color: var(--text); }
+
+    /* ---- Interest button ---- */
+    .interest-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      background: var(--white);
+      color: var(--sub);
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      text-align: center;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all .15s;
+      font-family: inherit;
+      letter-spacing: .02em;
+    }
+    .interest-btn:hover { border-color: #EF4444; color: #EF4444; }
+    .interest-btn.active { background: #FFF1F2; border-color: #EF4444; color: #EF4444; }
+    .interest-badge {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      background: #EF4444; color: #fff; padding: 2px 7px;
+      border-radius: 10px; margin-left: 6px; vertical-align: middle;
+    }
+    .modal-action-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="header-logo" href="#" onclick="goToTop(); return false;" title="TOPへ戻る">
+    <img src="logo.png" alt="LancersAgent" style="height:40px;width:auto;">
+  </a>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="スキル・職種・言語などで検索">
+    <span class="icon"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8.5" cy="8.5" r="5.5" stroke="#9CA3AF" stroke-width="1.8"/><line x1="12.7" y1="12.7" x2="17" y2="17" stroke="#9CA3AF" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+  </div>
+  <button class="btn-favs" id="favsToggle" onclick="toggleFavsView()">興味あり <span class="fav-badge" id="interestCount"></span></button>
+  <button class="btn-history" id="historyBtn" onclick="openHistoryModal()" style="display:none;">興味リスト</button>
+  <div class="header-auth" id="headerAuth"></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="filter-box">
+      <h3>稼働形態</h3>
+      <div id="filter-remote"></div>
+    </div>
+    <div class="filter-box">
+      <h3>職種・セグメント</h3>
+      <div id="filter-segment"></div>
+    </div>
+    <div class="filter-box">
+      <h3>言語・技術</h3>
+      <div id="filter-language"></div>
+    </div>
+    <div class="filter-box">
+      <h3>月額報酬目安</h3>
+      <select id="filter-reward" class="sort-select" style="width:100%; margin-top:4px;">
+        <option value="">指定なし</option>
+        <option value="25000">50万円〜</option>
+        <option value="35000">70万円〜</option>
+        <option value="40000">80万円〜</option>
+        <option value="45000">90万円〜</option>
+        <option value="50000">100万円〜</option>
+        <option value="60000">120万円〜</option>
+      </select>
+    </div>
+    <span class="clear-btn" onclick="clearFilters()">✕ リセット</span>
+  </aside>
+
+  <main>
+    <div class="sort-bar">
+      <span class="count-text"><strong id="countLabel">0</strong> 件の案件が見つかりました</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select class="sort-select" id="perPageSelect" onchange="changePerPage(this.value)" title="表示件数">
+          <option value="20">20件表示</option>
+          <option value="50">50件表示</option>
+          <option value="100">100件表示</option>
+        </select>
+        <select class="sort-select" id="sortSelect" onchange="renderPage(1,true)">
+          <option value="reward_high">報酬が高い順</option>
+          <option value="latest">新着順</option>
+          <option value="reward_low">報酬が低い順</option>
+        </select>
+      </div>
+    </div>
+    <div id="activeFilters" class="active-filters"></div>
+    <div id="favNotice" style="display:none;" class="fav-notice">
+      興味ありのみ表示中
+      <button class="fav-notice-back" onclick="goToTop()">× 全件表示に戻る</button>
+    </div>
+    <div class="cards" id="cardContainer"><div class="loading">案件を読み込み中...</div></div>
+    <div class="pagination" id="pagination"></div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- History Modal -->
+<div class="history-overlay" id="historyOverlay">
+  <div class="history-box">
+    <button class="history-close" onclick="closeHistoryModal()">✕</button>
+    <h2>興味リスト</h2>
+    <div id="historyContent"><div class="history-empty">読み込み中...</div></div>
+  </div>
+</div>
+
+
+<!-- Profile Modal（初回応募時に氏名・メールを入力） -->
+<div class="login-overlay" id="profileOverlay">
+  <div class="login-box">
+    <button class="login-close" onclick="closeProfileModal()">✕</button>
+    <h2>お名前・連絡先をご入力ください</h2>
+    <p class="login-sub">2回目以降は入力不要で、すぐにご利用いただけます。</p>
+    <input type="text" id="profileName" placeholder="お名前（例：山田 太郎）" autocomplete="name" style="margin-bottom:10px;" />
+    <input type="email" id="profileEmail" placeholder="メールアドレス" autocomplete="email" />
+    <p style="font-size:12px;color:#6B7280;margin-top:12px;line-height:1.7;">※ 応募状況の確認・変更はこのサイトではできません。<br>担当者よりメールにてご連絡いたします。</p>
+    <button class="login-submit" id="profileSubmit" onclick="doSaveProfile()" style="margin-top:14px;">登録して続ける →</button>
+    <div class="login-error" id="profileError"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="hideModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ★ 設定エリア（URLや各種IDはここを変更してください）
+// ★ 詳細は 運用ドキュメント/設定一覧.md を参照
+// ============================================================
+
+// GAS WebApp URL（再デプロイのたびに更新）
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbx-5hi7IMPpyf9i6vkmLD78eNyq_ZoEMJapU-_CqEcvc2xsviKe6fwuavHViZw74xL8mQ/exec';
+
+// Zoho 応募フォームURL
+const ZOHO_FORM_URL     = 'https://forms.zohopublic.jp/lancersagent/form/Untitled32/formperma/wN6EYs14zqvR_Nan5pZ9HGFX2aQCleFC6wXMi13clOM';
+const ZOHO_REGISTER_URL = 'https://forms.zohopublic.jp/lancersagent/form/Untitled32/formperma/wN6EYs14zqvR_Nan5pZ9HGFX2aQCleFC6wXMi13clOM';
+
+// ============================================================
+
+// --- ユーザー管理（localStorageに氏名・メール・電話番号を永続保存）---
+const user = {
+  get: () => JSON.parse(localStorage.getItem('lat_user') || 'null'),
+  set(name, email, tel) {
+    localStorage.setItem('lat_user', JSON.stringify({ name, email, tel: tel || '' }));
+  },
+  clear() {
+    ['lat_user', 'lat_interests', 'lat_interest_list', 'lat_applied'].forEach(k => localStorage.removeItem(k));
+    showFavsOnly = false;
+    document.getElementById('favsToggle').classList.remove('active');
+    updateHeaderUser();
+    updateInterestCount();
+    renderPage(currentPage);
+  }
+};
+
+let allJobs = [];
+let filtered = [];
+let currentPage = 1;
+let PER_PAGE = 20;
+let showFavsOnly = false;
+
+function changePerPage(val) {
+  PER_PAGE = Number(val);
+  renderPage(1, true);
+}
+
+// Filters state
+const state = {
+  search: '',
+  remote: new Set(),
+  segment: new Set(),
+  language: new Set(),
+  rewardMin: 0,
+};
+
+// --- Load data ---
+fetch('jobs.json')
+  .then(r => r.json())
+  .then(data => {
+    allJobs = data;
+    buildFilters();
+    applyFilters();
+  })
+  .catch(e => {
+    document.getElementById('cardContainer').innerHTML =
+      '<div class="no-results">⚠ データの読み込みに失敗しました。<br>ローカルサーバー経由でアクセスしてください。</div>';
+  });
+
+// --- Build filter UI ---
+function buildFilters() {
+  // Remote
+  const remoteMap = {};
+  allJobs.forEach(j => {
+    const key = remoteCategory(j);
+    remoteMap[key] = (remoteMap[key] || 0) + 1;
+  });
+  buildCheckboxGroup('filter-remote', remoteMap, 'remote');
+
+  // Segment
+  const segMap = {};
+  allJobs.forEach(j => { if (j.segment) segMap[j.segment] = (segMap[j.segment] || 0) + 1; });
+  buildCheckboxGroup('filter-segment', segMap, 'segment');
+
+  // Language
+  const langMap = {};
+  allJobs.forEach(j => {
+    if (!j.language || j.language === '-') return;
+    j.language.split(';').forEach(l => {
+      l = l.trim();
+      if (l) langMap[l] = (langMap[l] || 0) + 1;
+    });
+  });
+  buildCheckboxGroup('filter-language', langMap, 'language');
+}
+
+function buildCheckboxGroup(containerId, countMap, filterKey) {
+  const el = document.getElementById(containerId);
+  const sorted = Object.entries(countMap).sort((a, b) => b[1] - a[1]);
+  el.innerHTML = sorted.map(([val, cnt]) => `
+    <div class="filter-item">
+      <input type="checkbox" id="${filterKey}_${val}" value="${val}"
+        onchange="toggleFilter('${filterKey}', '${val}')">
+      <label for="${filterKey}_${val}">${val}</label>
+      <span class="badge-cnt">${cnt}</span>
+    </div>
+  `).join('');
+}
+
+function toggleFilter(key, val) {
+  if (state[key].has(val)) state[key].delete(val);
+  else state[key].add(val);
+  applyFilters();
+}
+
+function clearFilters() {
+  state.search = '';
+  state.remote.clear();
+  state.segment.clear();
+  state.language.clear();
+  state.rewardMin = 0;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filter-reward').value = '';
+  document.querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+  applyFilters();
+}
+
+// --- Search (debounce 250ms) ---
+let _searchTimer;
+document.getElementById('searchInput').addEventListener('input', function() {
+  clearTimeout(_searchTimer);
+  const val = this.value.toLowerCase();
+  _searchTimer = setTimeout(() => { state.search = val; applyFilters(); }, 250);
+});
+document.getElementById('filter-reward').addEventListener('change', function() {
+  state.rewardMin = Number(this.value) || 0;
+  applyFilters();
+});
+
+// --- Filter & Sort ---
+function toggleFavsView() {
+  showFavsOnly = !showFavsOnly;
+  document.getElementById('favsToggle').classList.toggle('active', showFavsOnly);
+  applyFilters();
+}
+
+function updateInterestCount() {
+  const count = getInterestSet().size;
+  const badge = document.getElementById('interestCount');
+  badge.textContent = count || '';
+  badge.classList.toggle('visible', count > 0);
+}
+
+function goToTop() {
+  showFavsOnly = false;
+  document.getElementById('favsToggle').classList.remove('active');
+  clearFilters();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function applyFilters() {
+  const base = showFavsOnly ? allJobs.filter(j => getInterestSet().has(j.id)) : allJobs;
+  filtered = base.filter(j => {
+    // Search
+    if (state.search) {
+      const text = [anonymize(j.job_title), j.segment, j.category, anonymize(j.required_skill), j.language, j.work_place].join(' ').toLowerCase();
+      if (!text.includes(state.search)) return false;
+    }
+    // Remote
+    if (state.remote.size > 0) {
+      if (!state.remote.has(remoteCategory(j))) return false;
+    }
+    // Segment
+    if (state.segment.size > 0 && !state.segment.has(j.segment)) return false;
+    // Language
+    if (state.language.size > 0) {
+      const langs = (j.language || '').split(';').map(l => l.trim());
+      if (!langs.some(l => state.language.has(l))) return false;
+    }
+    // Reward
+    if (state.rewardMin > 0) {
+      const r = rewardValue(j);
+      if (r < state.rewardMin) return false;
+    }
+    return true;
+  });
+
+  sortFiltered();
+  renderActiveFilters();
+  document.querySelector('.count-text').innerHTML = showFavsOnly
+    ? `<strong id="countLabel">${filtered.length}</strong> 件の興味あり案件`
+    : `<strong id="countLabel">${filtered.length}</strong> 件の案件が見つかりました`;
+  document.getElementById('favNotice').style.display = showFavsOnly ? 'flex' : 'none';
+  renderPage(1, true);
+}
+
+function renderActiveFilters() {
+  const el = document.getElementById('activeFilters');
+  const tags = [];
+  if (state.search) tags.push({ label: state.search, clear: () => { state.search = ''; document.getElementById('searchInput').value = ''; } });
+  state.remote.forEach(v => tags.push({ label: v, clear: () => { state.remote.delete(v); document.getElementById(`remote_${v}`).checked = false; } }));
+  state.segment.forEach(v => tags.push({ label: v, clear: () => { state.segment.delete(v); document.getElementById(`segment_${v}`).checked = false; } }));
+  state.language.forEach(v => tags.push({ label: v, clear: () => { state.language.delete(v); document.getElementById(`language_${v}`).checked = false; } }));
+  if (state.rewardMin > 0) {
+    const opt = document.getElementById('filter-reward');
+    const label = opt.options[opt.selectedIndex]?.text || '報酬フィルター';
+    tags.push({ label, clear: () => { state.rewardMin = 0; document.getElementById('filter-reward').value = ''; } });
+  }
+  el.innerHTML = tags.map((t, i) => `
+    <span class="filter-tag">${escHtml(t.label)}
+      <button onclick="clearOneFilter(${i})" title="解除">×</button>
+    </span>`).join('');
+  el._clearFns = tags.map(t => t.clear);
+}
+function clearOneFilter(i) {
+  const el = document.getElementById('activeFilters');
+  if (el._clearFns && el._clearFns[i]) { el._clearFns[i](); applyFilters(); }
+}
+
+function rewardValue(j) {
+  // Values are daily rates (円/日)
+  return Number(j.reward_max) || Number(j.reward_min) || 0;
+}
+
+function rewardDisplay(j) {
+  // Values stored as 円/日 (daily rate), display monthly as main
+  if (j.reward_min || j.reward_max) {
+    const lo = Number(j.reward_min);
+    const hi = Number(j.reward_max);
+    const toMan = n => n ? `約${Math.round(n * 20 / 10000)}万円` : null;
+    const fmtDaily = n => n ? n.toLocaleString() + '円/日' : null;
+    if (lo && hi) return {
+      range: `${toMan(lo)}〜${toMan(hi)}`,
+      unit: '/月',
+      sub: `（${fmtDaily(lo)}〜${fmtDaily(hi)}）`
+    };
+    if (hi) return { range: toMan(hi), unit: '/月', sub: `（〜${fmtDaily(hi)}）` };
+    if (lo) return { range: toMan(lo), unit: '/月', sub: `（${fmtDaily(lo)}〜）` };
+  }
+  return null;
+}
+
+function sortFiltered() {
+  const s = document.getElementById('sortSelect').value;
+  if (s === 'reward_high') {
+    filtered.sort((a, b) => (Number(b.reward_max)||0) - (Number(a.reward_max)||0));
+  } else if (s === 'reward_low') {
+    filtered.sort((a, b) => (Number(a.reward_min)||Infinity) - (Number(b.reward_min)||Infinity));
+  } else {
+    filtered.sort((a, b) => (b.latest || '').localeCompare(a.latest || ''));
+  }
+}
+
+// --- Render page ---
+function renderPage(page, scrollToTop = false) {
+  currentPage = page;
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / PER_PAGE);
+  const start = (page - 1) * PER_PAGE;
+  const items = filtered.slice(start, start + PER_PAGE);
+
+  const container = document.getElementById('cardContainer');
+  if (items.length === 0) {
+    container.innerHTML = showFavsOnly
+      ? '<div class="fav-empty">まだ興味ありの案件がありません。<br>気になる案件の ♡ ボタンを押してください。</div>'
+      : `<div class="no-results">条件に一致する案件が見つかりませんでした。<br><br>
+          <button class="unlock-btn" onclick="clearFilters()" style="margin-top:4px;">条件をリセットして全件表示</button>
+         </div>`;
+  } else {
+    container.innerHTML = items.map(j => cardHTML(j)).join('');
+  }
+
+  renderPagination(page, totalPages);
+  if (scrollToTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  else document.getElementById('cardContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function remoteCategory(j) {
+  const wp = j.work_place || '';
+  const ws = j.work_style || '';
+  const req = j.required_skill || '';
+  // フルリモート: work_place or work_style starts with "フルリモート"
+  if (wp.startsWith('フルリモート') || ws.startsWith('フルリモート')) return 'フルリモート';
+  // 出社: 常駐 in required_skill
+  if (req.includes('常駐')) return '出社';
+  // 一部リモート: everything else (空欄・週Nリモート・相談・初回以外リモート可 etc.)
+  return '一部リモート';
+}
+
+function remoteChip(j) {
+  const cat = remoteCategory(j);
+  if (cat === 'フルリモート') return `<span class="meta-chip remote">フルリモート</span>`;
+  if (cat === '出社') return `<span class="meta-chip onsite">出社</span>`;
+  return `<span class="meta-chip partial">一部リモート</span>`;
+}
+
+function segmentEmoji(seg) {
+  const map = {
+    'フルスタック': '⚡',
+    'フロントエンド': '🖥',
+    'サーバーサイド': '🔧',
+    'インフラ': '☁',
+    'AI・機械学習・データ': '🤖',
+    'PM': '📋',
+    'スマホアプリ': '📱',
+    'システム': '💻',
+  };
+  return map[seg] || '💼';
+}
+
+// --- ② 匿名化 ---
+const ANON_MAP = [
+  // サービス名・プロダクト名（長いものを先に）
+  ['exaBase セールスエージェント', 'AI営業支援SaaS'],
+  ['POS+（ポスタス）', 'POSサービス'],
+  ['Video Agent SaaS LOOV', 'Video Agent SaaS'],
+  ['AIパートナーアプリ「Aimy」', 'AIパートナーアプリ'],
+  ['LegalOn Technologies', '法務SaaS企業'],
+  ['KDDIアジャイル開発センター', '大手通信系IT企業'],
+  ['Preferred Networks', 'AI研究企業'],
+  ['SecureNavi株式会社', 'セキュリティSaaS企業'],
+  ['SecureNavi', 'セキュリティSaaS'],
+  ['SecureLight', 'セキュリティサービス'],
+  ['Stella AI', 'AI系SaaS'],
+  ['exaBase', 'AI系SaaS'],
+  ['エクサウィザーズ', 'AIスタートアップ'],
+  ['ポスタス', 'POSサービス会社'],
+  ['カウシェ', 'ソーシャルECサービス'],
+  ['Algoage', 'AIスタートアップ'],
+  ['データX', 'データ分析企業'],
+  ['メルペイ', 'モバイル決済サービス'],
+  ['Merpay', 'モバイル決済サービス'],
+  ['LOOV', '某SaaS'],
+  ['Aimy', 'AIパートナーアプリ'],
+  ['ABABA', '就活支援サービス'],
+  ['PeopleX', 'HRテックSaaS'],
+  ['Speee', 'デジタルマーケティング企業'],
+  ['FleGrowth', 'HR系スタートアップ'],
+  ['Crewto', 'SaaS系スタートアップ'],
+  ['Sanukite', 'IT企業'],
+  ['SUPERNOVA', 'IT企業'],
+  ['SINAX', 'IT企業'],
+  ['TERAZ', 'IT企業'],
+  ['FUTEREWOODS', 'IT企業'],
+  ['Dexall', 'IT企業'],
+  ['ROSCA', 'IT系スタートアップ'],
+  ['Olive', 'Fintech系サービス'],
+  ['Komlock lab', 'セキュリティ企業'],
+  ['フォルシア', 'IT企業'],
+  ['Jam Session', 'IT企業'],
+  ['FiVE COiN', 'ブロックチェーン系企業'],
+  ['JPデジタル', '金融系DX企業'],
+  ['JAPAN AI', 'AI系企業'],
+  ['INTLOOP', 'ITコンサル企業'],
+  ['DYM', 'HRテック企業'],
+  ['AMBL', 'IT企業'],
+  // 社名（株式会社付き）
+  ['株式会社コアコンセプト・テクノロジー', '大手SIer'],
+  ['チームラボ株式会社', '大手IT企業'],
+  ['株式会社カウシェ', 'EC系スタートアップ'],
+  ['株式会社エム・ソフト', 'ソフトウェア開発会社'],
+  ['株式会社クリーク・アンド・リバー社', 'ITエージェント企業'],
+  ['株式会社LOOV', 'SaaS企業'],
+  ['株式会社Algoage', 'AIスタートアップ'],
+  ['株式会社D-Standing', 'IT企業'],
+  ['株式会社メルペイ', 'FinTech企業'],
+  ['ARアドバンストテクノロジ株式会社', 'IT企業'],
+  ['GLナビゲーション株式会社', 'ナビゲーション系企業'],
+  ['AMBL株式会社', 'IT企業'],
+  ['SecureNavi株式会社', 'セキュリティSaaS企業'],
+  ['アイザック株式会社', 'IT企業'],
+  ['イーソル株式会社', '組込系ソフトウェア企業'],
+  ['エムディー株式会社', 'IT企業'],
+  ['クラウドビルダーズ株式会社', 'クラウド系企業'],
+  ['クリエーションライン株式会社', 'IT企業'],
+  ['グリーエックス株式会社', 'IT企業'],
+  ['ハマゴムエイコム株式会社', 'IT企業'],
+  ['ポスタス株式会社', 'SaaS企業'],
+  ['フォルシア株式会社', 'IT企業'],
+  ['株式会社ABABA', '就活支援サービス企業'],
+  ['株式会社Branding Engineer', 'ITエージェント企業'],
+  ['株式会社Crewto', 'SaaS系スタートアップ'],
+  ['株式会社D-Standing', 'IT企業'],
+  ['株式会社DYM', 'HRテック企業'],
+  ['株式会社Dexall', 'IT企業'],
+  ['株式会社FUTEREWOODS', 'IT企業'],
+  ['株式会社FleGrowth', 'HR系スタートアップ'],
+  ['株式会社JPデジタル', '金融系DX企業'],
+  ['株式会社JAPAN AI', 'AI系企業'],
+  ['株式会社LIG', 'Webクリエイティブ企業'],
+  ['株式会社LegalOn Technologies', '法務SaaS企業'],
+  ['株式会社OZ', 'IT企業'],
+  ['株式会社Olive', 'Fintech系企業'],
+  ['株式会社PeopleX', 'HRテック企業'],
+  ['株式会社Preferred Networks', 'AI研究企業'],
+  ['株式会社ROSCA', 'IT系スタートアップ'],
+  ['株式会社SHIFT', 'QA・テスト企業'],
+  ['株式会社SINAX', 'IT企業'],
+  ['株式会社SUPERNOVA', 'IT企業'],
+  ['株式会社Sanukite', 'IT企業'],
+  ['株式会社Speee', 'デジタルマーケティング企業'],
+  ['株式会社TERAZ', 'IT企業'],
+  ['株式会社アイデンティティー', 'IT企業'],
+  ['株式会社エクサウィザーズ', 'AIスタートアップ'],
+  ['株式会社エム・ソフト', 'ソフトウェア開発会社'],
+  ['株式会社エレベート', 'IT企業'],
+  ['株式会社カウシェ', 'EC系スタートアップ'],
+  ['株式会社クラウドナイン', 'IT企業'],
+  ['株式会社クリエイション', 'IT企業'],
+  ['株式会社クリーク・アンド・リバー社', 'ITエージェント企業'],
+  ['株式会社コアコンセプト・テクノロジー', '大手SIer'],
+  ['株式会社システムシェアード', 'IT企業'],
+  ['株式会社ストリーク', 'IT企業'],
+  ['株式会社タックスナップ', 'Fintech系企業'],
+  ['株式会社テンダ', 'IT企業'],
+  ['株式会社ディスカバリーワン', 'IT企業'],
+  ['株式会社データX', 'データ分析企業'],
+  ['株式会社トリプルアイズ', 'AI系IT企業'],
+  ['株式会社ビットエー', 'Webコンサル企業'],
+  ['株式会社ワンズパワー', 'IT企業'],
+  ['株式会社情報戦略テクノロジー', 'ITエージェント企業'],
+  ['株式会社電創', 'IT企業'],
+  ['Jam Session株式会社', 'IT企業'],
+  ['FiVE COiN株式会社', 'ブロックチェーン系企業'],
+  ['INTLOOP株式会社', 'ITコンサル企業'],
+  ['JAPAN AI株式会社', 'AI系企業'],
+  ['KDDIアジャイル開発センター株式会社', '大手通信系IT企業'],
+  ['Komlock lab株式会社', 'セキュリティ企業'],
+  ['ROSCA株式会社', 'IT系スタートアップ'],
+  ['ARアドバンストテクノロジ株式会社', 'IT企業'],
+  ['GLナビゲーション株式会社', 'ナビゲーション系企業'],
+];
+
+function anonymize(text) {
+  if (!text) return text;
+  let result = text;
+  for (const [from, to] of ANON_MAP) {
+    result = result.split(from).join(to);
+  }
+  // URLを除去
+  result = result.replace(/https?:\/\/[^\s\n）)】]+/g, '[URL省略]');
+  return result;
+}
+
+// --- ③ スキルテキストのクリーニング ---
+function cleanSkillText(text) {
+  if (!text) return '';
+  return text
+    .replace(/^▼スキルマッチ度を◯×△でご教示ください\s*\n?/g, '')
+    .replace(/^◆\s*〇・×チェックをお願いいたします！◆\s*\n?.*?\n?/g, '')
+    .replace(/^※スキルシートの項番や詳しいエピソードが分かれば.*?\n?/gm, '')
+    .trim();
+}
+
+// --- ③ job_detail をセクション分けして整形 ---
+function formatDetail(text) {
+  if (!text) return '';
+  const anon = anonymize(text);
+  // 【見出し】や ■見出し で始まる行をHTMLヘッダーに変換
+  const lines = anon.split('\n');
+  let html = '';
+  let inSection = false;
+  for (const line of lines) {
+    const headerMatch = line.match(/^(【[^】]+】|[■◆]\s*[^\s　：:]{1,30})/);
+    if (headerMatch) {
+      if (inSection) html += '</div>';
+      html += `<div class="detail-section"><div class="detail-header">${escHtml(headerMatch[0])}</div><div class="detail-body">`;
+      const rest = line.slice(headerMatch[0].length).trim();
+      if (rest) html += escHtml(rest) + '<br>';
+      inSection = true;
+    } else if (line.trim()) {
+      if (!inSection) { html += '<div class="detail-section"><div class="detail-body">'; inSection = true; }
+      html += escHtml(line) + '<br>';
+    } else {
+      if (inSection) html += '<br>';
+    }
+  }
+  if (inSection) html += '</div></div>';
+  return html;
+}
+
+// --- 件名の自動生成 【言語(FW)】タイトル ---
+// 英語職種名→日本語変換
+const ENG_ROLE_MAP = [
+  ['Full Stack Engineer', 'フルスタックエンジニア'],
+  ['Full-Stack Engineer', 'フルスタックエンジニア'],
+  ['Backend Engineer',    'バックエンドエンジニア'],
+  ['Back End Engineer',   'バックエンドエンジニア'],
+  ['Frontend Engineer',   'フロントエンドエンジニア'],
+  ['Front End Engineer',  'フロントエンドエンジニア'],
+  ['Mobile Engineer',     'モバイルエンジニア'],
+  ['iOS Engineer',        'iOSエンジニア'],
+  ['Android Engineer',    'Androidエンジニア'],
+  ['Data Engineer',       'データエンジニア'],
+  ['DevOps Engineer',     'DevOpsエンジニア'],
+  ['SRE Engineer',        'SREエンジニア'],
+  ['Machine Learning Engineer', '機械学習エンジニア'],
+  ['Software Engineer',   'ソフトウェアエンジニア'],
+  ['Infrastructure Engineer', 'インフラエンジニア'],
+];
+
+function buildTechTag(j) {
+  const langs = (j.language || '').split(';').map(s => s.trim()).filter(s => s && !/^[－‐−–—ー\-]+$/.test(s));
+  // ダッシュ系のみのFW（- ‐ − 等）はFWなし扱い
+  let fws = (j.dev_wf || '').split(/[;,]/).map(s => s.trim()).filter(s => s && !/^[－‐−–—ー\-]+$/.test(s));
+
+  if (langs.length === 0 && fws.length === 0) {
+    return j.category ? `【${j.category}】` : '';
+  }
+  if (langs.length >= 2) {
+    return `【${langs.slice(0, 3).join('/')}】`;
+  }
+  if (langs.length === 1) {
+    // FW名から言語名の重複を除去（例: "Node.js（TypeScript）" → "Node.js"）
+    fws = fws.map(fw => {
+      let clean = fw;
+      for (const lang of langs) {
+        const escaped = lang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        clean = clean.replace(new RegExp('[（(]\\s*' + escaped + '\\s*[）)]', 'gi'), '').trim();
+      }
+      return clean.replace(/[（(]\s*[）)]/g, '').trim(); // 空括弧除去
+    }).filter(fw => fw.toLowerCase() !== langs[0].toLowerCase() && fw);
+
+    return fws.length > 0 ? `【${langs[0]}(${fws[0]})】` : `【${langs[0]}】`;
+  }
+  return `【${fws[0]}】`;
+}
+
+function generateTitle(j) {
+  const tag = buildTechTag(j);
+  // 既存の【...】・[...]・［...］プレフィックスを除去して重複防止
+  let base = (j.job_title || j.work_title || j.category || '案件')
+    .replace(/^【[^】]*】\s*/, '')
+    .replace(/^[\[［][^\]］]*[\]］]\s*/, '')
+    .trim();
+  // 「様」を除去（大手銀行様の → 大手銀行の）
+  base = base.replace(/様(?=[\sのにへが向け、。　]|$)/g, '');
+  // 英語職種名を日本語化
+  for (const [en, ja] of ENG_ROLE_MAP) {
+    base = base.split(en).join(ja);
+  }
+  return tag ? `${tag}${anonymize(base)}` : anonymize(base);
+}
+
+function cardHTML(j) {
+  const rd = rewardDisplay(j);
+  const langs = (j.language || '').split(';').filter(l => l && l !== '-').map(l =>
+    `<span class="tag lang">${l.trim()}</span>`
+  ).join('');
+
+  const rewardRight = rd ? `
+    <div>
+      <div class="reward-value">${rd.range}<span class="reward-unit">${rd.unit}</span></div>
+      <div class="reward-sub">${rd.sub}</div>
+    </div>` : '';
+
+  const isInterested = getInterestSet().has(j.id);
+  return `
+    <div class="card" onclick="onCardClick('${j.id}')">
+      <div class="card-left">
+        <div class="card-category">${escHtml(j.segment || '')}${j.category ? '　' + escHtml(j.category) : ''}</div>
+        <div class="card-title">${escHtml(generateTitle(j))}${isInterested ? '<span class="interest-badge">♥ 興味あり</span>' : ''}</div>
+        <div class="card-meta">
+          ${remoteChip(j)}
+          ${j.work_day ? `<span class="meta-chip">${escHtml(j.work_day)}</span>` : ''}
+          ${j.nearest_station ? `<span class="meta-chip">${escHtml(j.nearest_station)}</span>` : ''}
+          ${j.start_date ? `<span class="meta-chip">${escHtml(j.start_date)}〜</span>` : ''}
+        </div>
+        <div class="tag-list">${langs}</div>
+      </div>
+      <div class="card-right">
+        <div class="fav-bar">
+          <button class="fav-btn ${isInterested?'active':''}" data-id="${j.id}"
+            onclick="event.stopPropagation();doInterest('${j.id}')" title="興味あり">${isInterested?'♥':'♡'}</button>
+        </div>
+        ${rewardRight}
+        <div><span class="detail-btn">詳細を見る</span></div>
+      </div>
+    </div>
+  `;
+}
+
+// --- Pagination ---
+function renderPagination(page, total) {
+  if (total <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+  let html = '';
+  html += `<button class="page-btn" onclick="renderPage(${page-1})" ${page===1?'disabled':''}>‹ 前へ</button>`;
+  const range = pageRange(page, total);
+  range.forEach(p => {
+    if (p === '...') {
+      html += `<span class="page-btn" style="cursor:default;border:none;">…</span>`;
+    } else {
+      html += `<button class="page-btn ${p===page?'active':''}" onclick="renderPage(${p})">${p}</button>`;
+    }
+  });
+  html += `<button class="page-btn" onclick="renderPage(${page+1})" ${page===total?'disabled':''}>次へ ›</button>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+function pageRange(cur, total) {
+  const delta = 2;
+  const range = [];
+  for (let i = Math.max(1, cur-delta); i <= Math.min(total, cur+delta); i++) range.push(i);
+  if (range[0] > 1) { if (range[0] > 2) range.unshift('...'); range.unshift(1); }
+  if (range[range.length-1] < total) {
+    if (range[range.length-1] < total-1) range.push('...');
+    range.push(total);
+  }
+  return range;
+}
+
+// --- Modal ---
+function onCardClick(id) {
+  showModal(id);
+}
+
+function showModal(id) {
+  const j = allJobs.find(x => x.id === id);
+  if (!j) return;
+  const rd = rewardDisplay(j);
+  const langs = (j.language || '').split(';').filter(l => l && l !== '-');
+  const devwf = (j.dev_wf || '').split(';').filter(l => l && l !== '-');
+
+  let rewardBlock = '';
+  if (rd) {
+    rewardBlock = `
+      <div class="modal-reward-box">
+        <div>
+          <div class="modal-reward-label">月額報酬目安</div>
+          <div style="display:flex;align-items:baseline;gap:4px;">
+            <span class="modal-reward-value">${rd.range}</span>
+            <span class="modal-reward-unit">${rd.unit}</span>
+          </div>
+          <div class="modal-reward-sub">${rd.sub}　稼働20日換算</div>
+        </div>
+      </div>`;
+  }
+
+  const infoItems = [
+    ['稼働形態', j.work_style || j.work_place || '−'],
+    ['稼働日数', j.work_day || j.work_days || '−'],
+    ['稼働開始日', j.start_date ? j.start_date + '〜' : '要相談'],
+    ['セグメント', j.segment || '−'],
+    ['職種', j.category || '−'],
+    ['勤務地', j.work_place || '−'],
+    ['業種', j.industry || '−'],
+  ];
+
+  const allTags = [
+    ...langs.map(l => `<span class="modal-tag lang">${l}</span>`),
+    ...devwf.map(l => `<span class="modal-tag">${l}</span>`),
+  ].join('');
+
+  const cleanedRequired = cleanSkillText(anonymize(j.required_skill));
+  const cleanedWelcome = cleanSkillText(anonymize(j.welcome_skill));
+  const detailHTML = formatDetail(j.job_detail);
+  const interests = getInterestSet();
+
+  document.getElementById('modalBody').innerHTML = `
+    <div>
+      <div class="modal-cat">${escHtml(j.segment || '')}${j.category ? '　' + escHtml(j.category) : ''}</div>
+      <div class="modal-title">${escHtml(generateTitle(j))}</div>
+    </div>
+    ${rewardBlock}
+    <div class="modal-info-grid">
+      ${infoItems.map(([l, v]) => `
+        <div class="info-item">
+          <div class="info-label">${l}</div>
+          <div class="info-value">${escHtml(v)}</div>
+        </div>`).join('')}
+    </div>
+    ${allTags ? `<div class="modal-tags">${allTags}</div>` : ''}
+    ${detailHTML ? `
+      <div class="modal-section">
+        <h3>案件詳細</h3>
+        <div class="detail-wrap">${detailHTML}</div>
+      </div>` : ''}
+    ${cleanedRequired ? `<div class="modal-section"><h3>必須スキル</h3><p>${escHtml(cleanedRequired)}</p></div>` : ''}
+    ${cleanedWelcome  ? `<div class="modal-section"><h3>歓迎スキル</h3><p>${escHtml(cleanedWelcome)}</p></div>` : ''}
+    <div class="modal-action-row">
+      <button class="interest-btn ${interests.has(j.id) ? 'active' : ''}"
+        id="interestBtn_${j.id}" onclick="doInterest('${j.id}')">
+        ${interests.has(j.id) ? '♥ 興味あり（取り消す）' : '♡ 興味あり'}
+      </button>
+      <button class="modal-apply-btn" onclick="doApply('${j.id}')">
+        案件に応募する →
+      </button>
+      <p class="apply-note">応募後、担当者より3〜7営業日を目安にご連絡いたします</p>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.title = generateTitle(j) + ' | Lancers Agent';
+}
+
+
+function hideModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.title = 'フリーランス案件一覧 | Lancers Agent';
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) hideModal();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { hideModal(); closeHistoryModal(); closeProfileModal(); }
+});
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// --- ユーザー表示UI ---
+function updateHeaderUser() {
+  const area = document.getElementById('headerAuth');
+  const u = user.get();
+  const histBtn = document.getElementById('historyBtn');
+  if (u) {
+    area.innerHTML = `
+      <div class="user-chip">
+        <span>${escHtml(u.name)} さん</span>
+        <span class="logout-link" onclick="confirmClear()">変更する</span>
+      </div>`;
+    if (histBtn) histBtn.style.display = '';
+  } else {
+    area.innerHTML = '';
+    if (histBtn) histBtn.style.display = 'none';
+  }
+}
+
+function confirmClear() {
+  if (confirm('登録情報をリセットしますか？\n応募履歴の表示もクリアされます（データはサーバーに残ります）。')) user.clear();
+}
+
+// --- プロフィール入力モーダル ---
+let _pendingApplyJobId = null;
+let _pendingAction     = null; // 'interest' | 'apply'
+
+function openProfileModal(jobId, action) {
+  _pendingApplyJobId = jobId;
+  _pendingAction     = action;
+  document.getElementById('profileOverlay').classList.add('open');
+  document.getElementById('profileName').focus();
+  document.getElementById('profileError').textContent = '';
+}
+function closeProfileModal() {
+  document.getElementById('profileOverlay').classList.remove('open');
+  _pendingApplyJobId = null;
+  _pendingAction     = null;
+}
+
+async function doSaveProfile() {
+  const name  = document.getElementById('profileName').value.trim();
+  const email = document.getElementById('profileEmail').value.trim();
+  const errEl = document.getElementById('profileError');
+
+  if (!name)  { errEl.textContent = 'お名前を入力してください'; return; }
+  if (!email) { errEl.textContent = 'メールアドレスを入力してください'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = 'メールアドレスの形式が正しくありません'; return; }
+
+  const btn = document.getElementById('profileSubmit');
+  btn.textContent = '送信中...'; btn.disabled = true;
+
+  user.set(name, email, '');
+  updateHeaderUser();
+
+  const jobId = _pendingApplyJobId;
+  const action = _pendingAction;
+  closeProfileModal();
+
+  if (jobId) {
+    if (action === 'apply') {
+      // 興味ありを自動付与してからZohoフォームへ（GASはバックグラウンド）
+      saveInterest(jobId);
+      updateInterestUI(jobId, true);
+      submitInterestToGAS({ name, email, tel: '' }, jobId);
+      openZohoForm({ name, email }, jobId);
+      hideModal();
+      renderPage(currentPage);
+      showToast('応募フォームを開きました。3〜7営業日を目安にご連絡いたします。', 'success');
+    } else {
+      // 興味あり登録（GASはバックグラウンド）
+      saveInterest(jobId);
+      updateInterestUI(jobId, true);
+      submitInterestToGAS({ name, email, tel: '' }, jobId);
+      hideModal();
+      renderPage(currentPage);
+      showToast('興味ありに追加しました！', 'success');
+    }
+  }
+
+  btn.textContent = '登録して続ける →'; btn.disabled = false;
+}
+
+// Enterキーで次の項目へ
+document.getElementById('profileName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('profileEmail').focus();
+});
+document.getElementById('profileEmail').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSaveProfile();
+});
+document.getElementById('profileOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('profileOverlay')) closeProfileModal();
+});
+
+// --- Interest（興味あり）---
+
+function getInterestSet() {
+  return new Set(JSON.parse(localStorage.getItem('lat_interests') || '[]'));
+}
+
+function saveInterest(id) {
+  const s = getInterestSet();
+  s.add(String(id));
+  localStorage.setItem('lat_interests', JSON.stringify([...s]));
+}
+
+function removeInterestLocal(id) {
+  const s = getInterestSet();
+  s.delete(String(id));
+  localStorage.setItem('lat_interests', JSON.stringify([...s]));
+}
+
+// GASへ興味あり記録を送信
+async function submitInterestToGAS(u, jobId) {
+  const job        = allJobs.find(j => j.id === jobId);
+  const jobTitle   = job ? generateTitle(job) : jobId;
+  const rd         = job ? rewardDisplay(job) : null;
+  const rewardText = rd ? rd.range + rd.unit : '';
+  try {
+    await fetch(GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'interest',
+        email: u.email, name: u.name, tel: u.tel || '',
+        jobId, jobTitle, reward: rewardText,
+      }),
+    });
+  } catch(e) {}
+}
+
+// 興味ありボタン・カードバッジのUIを更新
+function updateInterestUI(jobId, isActive) {
+  // モーダル内の興味ありボタン
+  const btn = document.getElementById('interestBtn_' + jobId);
+  if (btn) {
+    btn.classList.toggle('active', isActive);
+    btn.textContent = isActive ? '♥ 興味あり（取り消す）' : '♡ 興味あり';
+  }
+  // カード上の♡ボタン
+  document.querySelectorAll(`.fav-btn[data-id="${jobId}"]`).forEach(b => {
+    b.classList.toggle('active', isActive);
+    b.textContent = isActive ? '♥' : '♡';
+  });
+  // カード上のバッジも更新
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.getAttribute('onclick') && card.getAttribute('onclick').includes(jobId)) {
+      const titleEl = card.querySelector('.card-title');
+      if (!titleEl) return;
+      const existing = titleEl.querySelector('.interest-badge');
+      if (isActive && !existing) {
+        const badge = document.createElement('span');
+        badge.className = 'interest-badge';
+        badge.textContent = '♥ 興味あり';
+        titleEl.appendChild(badge);
+      } else if (!isActive && existing) {
+        existing.remove();
+      }
+    }
+  });
+  updateInterestCount();
+}
+
+// 興味あり / 取り消しのトグル
+async function doInterest(jobId) {
+  const u = user.get();
+  if (!u) { openProfileModal(jobId, 'interest'); return; }
+
+  if (getInterestSet().has(String(jobId))) {
+    // 取り消し
+    removeInterestLocal(jobId);
+    updateInterestUI(jobId, false);
+    showToast('興味ありを取り消しました', '');
+    try {
+      await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'removeInterest', email: u.email, jobId }),
+      });
+    } catch(e) {}
+  } else {
+    // 追加（先にUIを更新、GASはバックグラウンド）
+    saveInterest(jobId);
+    updateInterestUI(jobId, true);
+    showToast('興味ありに追加しました！', 'success');
+    submitInterestToGAS(u, jobId);
+  }
+}
+
+// --- Apply（案件に応募する → Zohoフォームへ）---
+
+// Zohoフォームを氏名・メール・案件名を自動入力した状態で開く
+function openZohoForm(u, jobId) {
+  const job       = allJobs.find(j => j.id === jobId);
+  const jobTitle  = job ? generateTitle(job) : jobId;
+  const parts     = (u.name || '').split(' ');
+  const lastName  = encodeURIComponent(parts[0] || '');
+  const firstName = encodeURIComponent(parts[1] || '');
+  const email     = encodeURIComponent(u.email || '');
+  const jobParam  = encodeURIComponent(jobTitle || '');
+  const url = `${ZOHO_FORM_URL}?Name_Last=${lastName}&Name_First=${firstName}&Email=${email}&SingleLine=${jobParam}`;
+  window.open(url, '_blank');
+}
+
+async function doApply(jobId) {
+  const u = user.get();
+  if (!u) { openProfileModal(jobId, 'apply'); return; }
+
+  // 15日以内に応募済みか確認
+  try {
+    const res    = await fetch(GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'checkApplied', email: u.email }),
+    });
+    const result = await res.json();
+    if (result.applied) {
+      showToast('15日以内にすでにご応募いただいています。担当者からのご連絡をお待ちください。', '');
+      return;
+    }
+  } catch(e) {}
+
+  // 興味ありを自動付与 + Zohoフォームへ（GASはバックグラウンド）
+  if (!getInterestSet().has(String(jobId))) {
+    saveInterest(jobId);
+    updateInterestUI(jobId, true);
+    submitInterestToGAS(u, jobId);
+  }
+  openZohoForm(u, jobId);
+  showToast('応募フォームを開きました。3〜7営業日を目安にご連絡いたします。', 'success');
+}
+
+let toastTimer;
+function showToast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3500);
+}
+
+// 興味リストをGASから同期（メールアドレスがあれば自動実行）
+async function syncApplied() {
+  const u = user.get();
+  if (!u) return;
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'getInterests', email: u.email }),
+    });
+    const data = await res.json();
+    if (data.success && Array.isArray(data.interests)) {
+      localStorage.setItem('lat_interest_list', JSON.stringify(data.interests));
+      const ids = data.interests.map(a => String(a.jobId)).filter(Boolean);
+      const merged = new Set([...getInterestSet(), ...ids]);
+      localStorage.setItem('lat_interests', JSON.stringify([...merged]));
+    }
+  } catch(e) {}
+}
+
+// --- 興味リストモーダル ---
+function renderHistory() {
+  const list = JSON.parse(localStorage.getItem('lat_interest_list') || '[]');
+  const el = document.getElementById('historyContent');
+  if (!list.length) {
+    el.innerHTML = '<div class="history-empty">まだ興味ありに追加した案件はありません。<br>気になる案件の「♡ 興味あり」ボタンを押してください。</div>';
+    return;
+  }
+  const sorted = [...list].reverse();
+  const rows = sorted.map(a => {
+    const jobInList = allJobs.find(j => j.id === a.jobId);
+    const displayTitle = a.jobTitle || (jobInList ? generateTitle(jobInList) : '') || a.jobId || '−';
+    return `
+      <tr>
+        <td class="col-title" data-jobid="${escHtml(a.jobId || '')}" onclick="historyOpenJob(this)" style="cursor:pointer;">
+          <span style="color:var(--blue);text-decoration:underline;">${escHtml(displayTitle)}</span>
+        </td>
+        <td style="white-space:nowrap;">${a.date || '−'}</td>
+        <td>
+          <button class="btn-upload-doc" style="border-color:#EF4444;color:#EF4444;background:#FFF1F2;"
+            onclick="removeFromList('${escHtml(a.jobId || '')}')">取り消す</button>
+        </td>
+      </tr>`;
+  }).join('');
+  el.innerHTML = `
+    <table class="history-table">
+      <thead><tr><th>案件名</th><th>追加日</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+async function removeFromList(jobId) {
+  const u = user.get();
+  if (!u) return;
+  removeInterestLocal(jobId);
+  updateInterestUI(jobId, false);
+  try {
+    await fetch(GAS_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'removeInterest', email: u.email, jobId }),
+    });
+  } catch(e) {}
+  await syncApplied();
+  renderHistory();
+  renderPage(currentPage);
+  showToast('興味ありを取り消しました', '');
+}
+
+async function openHistoryModal() {
+  document.getElementById('historyOverlay').classList.add('open');
+  document.getElementById('historyContent').innerHTML = '<div class="history-empty">読み込み中...</div>';
+  await syncApplied();
+  renderHistory();
+}
+
+function closeHistoryModal() {
+  document.getElementById('historyOverlay').classList.remove('open');
+}
+
+function historyOpenJob(el) {
+  const jobId = el.dataset.jobid;
+  if (!jobId) return;
+  closeHistoryModal();
+  showModal(jobId);
+}
+
+document.getElementById('historyOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('historyOverlay')) closeHistoryModal();
+});
+
+// --- Init ---
+updateHeaderUser();
+updateInterestCount();
+
+// ページロード時にメールがあれば興味リストを同期
+(function() {
+  if (user.get()) {
+    syncApplied().then(() => renderPage(currentPage));
+  }
+})();
+</script>
+</body>
+</html>
